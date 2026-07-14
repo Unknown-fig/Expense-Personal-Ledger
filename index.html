@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expenses &mdash; Personal Ledger</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <h2>Ledger</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-transactions">
+                    <i data-lucide="list-collapse"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-analytics">
+                    <i data-lucide="pie-chart"></i>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar" id="user-avatar-initials">UM</div>
+                    <div class="user-info">
+                        <span class="user-name" id="display-user-name">Utsab Mukharjee</span>
+                        <span class="user-status">Active Account</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1 id="header-greeting">Overview</h1>
+                    <p class="subtitle" id="header-date">Tuesday, July 14, 2026</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-edit-budget">
+                        <i data-lucide="sliders"></i>
+                        <span>Settings</span>
+                    </button>
+                    <button class="btn btn-primary" id="btn-quick-add">
+                        <i data-lucide="plus"></i>
+                        <span>New Expense</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- KPI cards -->
+                <div class="kpi-card" id="kpi-budget-card">
+                    <div class="kpi-header">
+                        <span>Monthly Budget</span>
+                        <div class="kpi-icon"><i data-lucide="banknote"></i></div>
+                    </div>
+                    <div class="kpi-body">
+                        <div class="kpi-main-val" id="val-monthly-budget">₹15,000.00</div>
+                        <div class="kpi-sub-val" id="val-remaining-percentage">100% remaining</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="val-budget-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="kpi-card" id="kpi-spent-card">
+                    <div class="kpi-header">
+                        <span>Total Spent</span>
+                        <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
+                    </div>
+                    <div class="kpi-body">
+                        <div class="kpi-main-val" id="val-total-spent">₹0.00</div>
+                        <div class="kpi-sub-val" id="val-spent-status">Within budget</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill spent-fill" id="val-spent-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="kpi-card" id="kpi-remaining-card">
+                    <div class="kpi-header">
+                        <span>Remaining Balance</span>
+                        <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
+                    </div>
+                    <div class="kpi-body">
+                        <div class="kpi-main-val" id="val-remaining-amount">₹15,000.00</div>
+                        <div class="kpi-sub-val" id="val-avg-daily">₹0.00 / day average</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill remaining-fill" id="val-remaining-progress-bar" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <!-- Left Column: Charts and Recent Transactions -->
+                <div class="grid-col-left">
+                    <!-- Chart Section -->
+                    <div class="card" id="card-charts">
+                        <div class="card-header">
+                            <h3>Analytics</h3>
+                            <div class="chart-toggle">
+                                <button class="chart-tab active" id="btn-chart-category">Categories</button>
+                                <button class="chart-tab" id="btn-chart-trend">Trend</button>
+                            </div>
+                        </div>
+                        <div class="card-body chart-container-wrapper">
+                            <div class="chart-canvas-container" id="chart-cat-container">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                            <div class="chart-canvas-container hidden" id="chart-trend-container">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="card" id="card-transactions-list">
+                        <div class="card-header">
+                            <h3>Transactions</h3>
+                            <div class="list-filters">
+                                <div class="search-box">
+                                    <i data-lucide="search"></i>
+                                    <input type="text" id="input-search" placeholder="Filter descriptions...">
+                                </div>
+                                <select id="filter-category" class="select-filter">
+                                    <option value="all">All categories</option>
+                                    <option value="food">Food</option>
+                                    <option value="transport">Transport</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="bills">Bills</option>
+                                    <option value="others">Others</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body no-padding scrollable-y">
+                            <div class="transactions-list" id="transactions-container">
+                                <!-- Dynamic transactions -->
+                            </div>
+                            <div class="empty-state hidden" id="transactions-empty-state">
+                                <i data-lucide="receipt"></i>
+                                <p>No transactions match filters</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Add Transaction and Import/Export -->
+                <div class="grid-col-right">
+                    <!-- Add Transaction Form -->
+                    <div class="card form-card" id="card-add-transaction">
+                        <div class="card-header">
+                            <h3>New Transaction</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="form-transaction" autocomplete="off">
+                                <div class="form-group">
+                                    <label for="input-description">Description</label>
+                                    <input type="text" id="input-description" required placeholder="Description (e.g., Swiggy)">
+                                    <span class="input-hint" id="category-suggestion-hint"></span>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="input-amount">Amount (₹)</label>
+                                        <input type="number" id="input-amount" step="0.01" min="0.01" required placeholder="0.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="select-category">Category</label>
+                                        <select id="select-category" required>
+                                            <option value="food">Food</option>
+                                            <option value="transport">Transport</option>
+                                            <option value="shopping">Shopping</option>
+                                            <option value="bills">Bills</option>
+                                            <option value="others">Others</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="input-date">Date</label>
+                                    <input type="date" id="input-date" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block" id="btn-submit-transaction">
+                                    <span>Add transaction</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Actions & Data Management -->
+                    <div class="card" id="card-data-management">
+                        <div class="card-header">
+                            <h3>Data management</h3>
+                        </div>
+                        <div class="card-body data-actions">
+                            <div class="import-export-row">
+                                <button class="btn btn-secondary flex-1" id="btn-export-csv">
+                                    <i data-lucide="download"></i>
+                                    <span>Export CSV</span>
+                                </button>
+                                <button class="btn btn-secondary flex-1" id="btn-import-trigger">
+                                    <i data-lucide="upload"></i>
+                                    <span>Import CSV</span>
+                                </button>
+                                <input type="file" id="input-import-csv" accept=".csv" class="hidden">
+                            </div>
+                            <button class="btn btn-danger btn-block" id="btn-clear-data">
+                                <i data-lucide="trash-2"></i>
+                                <span>Reset application data</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Budget Modal -->
+    <div class="modal-overlay hidden" id="modal-budget">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button class="btn-close" id="btn-close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="form-settings">
+                    <div class="form-group">
+                        <label for="input-username-settings">Profile Name</label>
+                        <input type="text" id="input-username-settings" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-budget-settings">Monthly Budget (₹)</label>
+                        <input type="number" id="input-budget-settings" step="1" min="1" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="btn-cancel-settings">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-settings">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (Visible only on mobile) -->
+    <nav class="bottom-nav">
+        <a href="#" class="bottom-nav-item active" id="mobile-nav-dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="bottom-nav-item" id="mobile-nav-transactions">
+            <i data-lucide="list-collapse"></i>
+            <span>Transactions</span>
+        </a>
+        <a href="#" class="bottom-nav-item" id="mobile-nav-analytics">
+            <i data-lucide="pie-chart"></i>
+            <span>Analytics</span>
+        </a>
+    </nav>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
